@@ -26,8 +26,7 @@ class AppTheme {
   AppTheme._();
 
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
-    final base = GoogleFonts.plusJakartaSansTextTheme();
-    return base.copyWith(
+    return TextTheme(
       displayLarge: GoogleFonts.plusJakartaSans(
         fontSize: 34,
         fontWeight: FontWeight.w700,

@@ -21,12 +21,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Future<void> _uploadPdf() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf'],
       );
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.first;
+      if (files.isEmpty) return;
+      final file = files.first;
       await _processNewReport(
         title: file.name.replaceAll('.pdf', '').replaceAll('_', ' '),
         fileName: file.name,

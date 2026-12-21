@@ -97,6 +97,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     .sendPasswordReset(resetCtrl.text.trim());
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
+                }
+                if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(

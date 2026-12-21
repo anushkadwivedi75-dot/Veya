@@ -44,12 +44,10 @@ class AuthResult {
 /// they are hashed with SHA-256 and a per-email salt before storage.
 class LocalAuthService implements AuthService {
   LocalAuthService({
-    required Future<String?> Function(String key) read,
-    required Future<void> Function(String key, String value) write,
-    required Future<void> Function(String key) remove,
-  })  : _read = read,
-        _write = write,
-        _remove = remove;
+    required this._read,
+    required this._write,
+    required this._remove,
+  });
 
   static const String _credentialsKey = 'veya_auth_credentials_v1';
 
