@@ -23,7 +23,7 @@ class ProfileScreen extends ConsumerWidget {
     final isDark = themeMode == ThemeMode.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile & Settings')),
+      appBar: AppBar(title: Text(AppStrings.get('profileSettings', lang))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -66,7 +66,7 @@ class ProfileScreen extends ConsumerWidget {
                             const SizedBox(height: 4),
                             VeyaPillTag(
                               label:
-                                  '${profile.ageGroup} · ${profile.primaryInterest.label}',
+                                  '${profile.ageGroup} · ${AppStrings.interestLabel(profile.primaryInterest, lang)}',
                             ),
                           ],
                         ),
@@ -77,7 +77,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
 
-                Text('Preferences',
+                Text(AppStrings.get('preferences', lang),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 10),
                 VeyaCard(
@@ -86,8 +86,8 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       SwitchListTile(
                         secondary: const Icon(Icons.dark_mode_outlined),
-                        title: const Text('Dark mode'),
-                        subtitle: const Text('Deep plum & muted lavender palette'),
+                        title: Text(AppStrings.get('darkMode', lang)),
+                        subtitle: Text(AppStrings.get('darkModeSub', lang)),
                         value: isDark,
                         onChanged: (_) =>
                             ref.read(themeModeProvider.notifier).toggle(),
@@ -95,23 +95,16 @@ class ProfileScreen extends ConsumerWidget {
                       const Divider(),
                       ListTile(
                         leading: const Icon(Icons.translate_rounded),
-                        title: const Text('Language'),
-                        subtitle: Text(
-                          AppStrings.supportedLanguages
-                              .firstWhere(
-                                (l) => l.code == lang,
-                                orElse: () => AppStrings.supportedLanguages.first,
-                              )
-                              .nativeName,
-                        ),
+                        title: Text(AppStrings.get('language', lang)),
+                        subtitle: Text(AppStrings.langNativeName(lang)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showLanguageSheet(context, ref, lang),
                       ),
                       const Divider(),
                       SwitchListTile(
                         secondary: const Icon(Icons.notifications_none_rounded),
-                        title: const Text('Test & check-in reminders'),
-                        subtitle: const Text('FCM-ready notification preferences'),
+                        title: Text(AppStrings.get('remindersTitle', lang)),
+                        subtitle: Text(AppStrings.get('remindersSub', lang)),
                         value: profile.notificationsEnabled,
                         onChanged: (v) async {
                           await ref.read(sessionProvider.notifier).updateProfile(
@@ -124,7 +117,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
 
-                Text('Accessibility',
+                Text(AppStrings.get('a11ySection', lang),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 10),
                 VeyaCard(
@@ -133,10 +126,8 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       SwitchListTile(
                         secondary: const Icon(Icons.pan_tool_outlined),
-                        title: const Text('Tremor Control'),
-                        subtitle: const Text(
-                          'Larger touch targets, tap stabilization, bigger sliders & reduced motion',
-                        ),
+                        title: Text(AppStrings.get('tremorTitle', lang)),
+                        subtitle: Text(AppStrings.get('tremorSub', lang)),
                         value: a11y.tremorControl,
                         onChanged: (v) {
                           ref
@@ -144,19 +135,15 @@ class ProfileScreen extends ConsumerWidget {
                               .setTremorControl(v);
                           announceForAccessibility(
                             context,
-                            v
-                                ? 'Tremor Control enabled.'
-                                : 'Tremor Control disabled.',
+                            '${AppStrings.get('tremorTitle', lang)} ${v ? 'ON' : 'OFF'}',
                           );
                         },
                       ),
                       const Divider(),
                       SwitchListTile(
                         secondary: const Icon(Icons.visibility_off_outlined),
-                        title: const Text('Blind / Screen-Reader Mode'),
-                        subtitle: const Text(
-                          'High contrast, larger bold text, spoken labels & chart data tables',
-                        ),
+                        title: Text(AppStrings.get('blindTitle', lang)),
+                        subtitle: Text(AppStrings.get('blindSub', lang)),
                         value: a11y.blindAccessibility,
                         onChanged: (v) {
                           ref
@@ -164,9 +151,7 @@ class ProfileScreen extends ConsumerWidget {
                               .setBlindAccessibility(v);
                           announceForAccessibility(
                             context,
-                            v
-                                ? 'Blind and screen-reader mode enabled.'
-                                : 'Blind and screen-reader mode disabled.',
+                            '${AppStrings.get('blindTitle', lang)} ${v ? 'ON' : 'OFF'}',
                           );
                         },
                       ),
@@ -175,7 +160,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
 
-                Text('Privacy & Consent',
+                Text(AppStrings.get('privacyConsent', lang),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 10),
                 VeyaCard(
@@ -203,7 +188,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
 
-                Text('Account & Data',
+                Text(AppStrings.get('accountAndData', lang),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 10),
                 VeyaCard(
@@ -212,28 +197,28 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.picture_as_pdf_outlined),
-                        title: const Text('Export Health Passport PDF'),
+                        title: Text(AppStrings.get('exportPdfBtn', lang)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => context.push('/passport'),
                       ),
                       const Divider(),
                       ListTile(
                         leading: const Icon(Icons.lock_reset_rounded),
-                        title: const Text('Change password'),
+                        title: Text(AppStrings.get('changePassword', lang)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showPasswordSheet(context, ref, profile),
                       ),
                       const Divider(),
                       ListTile(
                         leading: const Icon(Icons.info_outline_rounded),
-                        title: const Text('About VEYA'),
+                        title: Text(AppStrings.get('aboutVeya', lang)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showAboutDialog(context),
                       ),
                       const Divider(),
                       ListTile(
                         leading: const Icon(Icons.help_outline_rounded),
-                        title: const Text('Help & support'),
+                        title: Text(AppStrings.get('helpSupport', lang)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => context.push('/assistant'),
                       ),
@@ -241,9 +226,9 @@ class ProfileScreen extends ConsumerWidget {
                       ListTile(
                         leading: const Icon(Icons.delete_forever_outlined,
                             color: AppColors.error),
-                        title: const Text(
-                          'Delete all local data & reset',
-                          style: TextStyle(color: AppColors.error),
+                        title: Text(
+                          AppStrings.get('deleteAllReset', lang),
+                          style: const TextStyle(color: AppColors.error),
                         ),
                         onTap: () => _confirmReset(context, ref),
                       ),
@@ -257,7 +242,7 @@ class ProfileScreen extends ConsumerWidget {
                     if (context.mounted) context.go('/welcome');
                   },
                   icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Log out'),
+                  label: Text(AppStrings.get('logout', lang)),
                 ),
               ],
             ),
@@ -369,7 +354,8 @@ class ProfileScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Choose language', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(AppStrings.of(ctx, 'chooseLanguage'),
+                style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 10),
             ...AppStrings.supportedLanguages.map(
               (l) => ListTile(

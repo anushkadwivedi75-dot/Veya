@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
@@ -37,10 +38,10 @@ class _HealthLibraryScreenState extends State<HealthLibraryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Health Library'),
+        title: Text(AppStrings.of(context, 'healthLibrary')),
         actions: [
           IconButton(
-            tooltip: 'Open Veya Assist',
+            tooltip: AppStrings.of(context, 'veyaAssist'),
             onPressed: () => context.push('/assistant'),
             icon: const Icon(Icons.auto_awesome_outlined),
           ),
@@ -75,10 +76,10 @@ class _HealthLibraryScreenState extends State<HealthLibraryScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Ask Veya Assist',
+                          Text(AppStrings.of(context, 'askVeyaAssist'),
                               style: Theme.of(context).textTheme.titleSmall),
                           Text(
-                            'Plain-language answers on hormones & lab terms',
+                            AppStrings.of(context, 'askVeyaAssistSub'),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -91,9 +92,9 @@ class _HealthLibraryScreenState extends State<HealthLibraryScreen> {
               const SizedBox(height: 14),
               TextField(
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'Search PCOS, FSH, lab reports...',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: AppStrings.of(context, 'searchLibraryHint'),
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
               const SizedBox(height: 12),
@@ -106,7 +107,9 @@ class _HealthLibraryScreenState extends State<HealthLibraryScreen> {
                   itemBuilder: (context, idx) {
                     final cat = DemoData.articleCategories[idx];
                     return ChoiceChip(
-                      label: Text(cat),
+                      label: Text(
+                        AppStrings.articleCategory(cat, VeyaLangScope.of(context)),
+                      ),
                       selected: _selectedCategory == cat,
                       onSelected: (_) => setState(() => _selectedCategory = cat),
                     );
@@ -155,14 +158,17 @@ class _ArticleCard extends StatelessWidget {
             children: [
               Flexible(
                 child: VeyaPillTag(
-                  label: article.category,
+                  label: AppStrings.articleCategory(
+                    article.category,
+                    VeyaLangScope.of(context),
+                  ),
                   backgroundColor: AppColors.softSage(context),
                   color: accent,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
-                '${article.readTimeMinutes} min read',
+                '${article.readTimeMinutes} ${AppStrings.of(context, 'minRead')}',
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],
@@ -180,7 +186,7 @@ class _ArticleCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Sample editorial content',
+                AppStrings.of(context, 'sampleEditorialNote'),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       fontStyle: FontStyle.italic,
                     ),
@@ -217,7 +223,11 @@ class ArticleDetailScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(article.category)),
+      appBar: AppBar(
+        title: Text(
+          AppStrings.articleCategory(article.category, VeyaLangScope.of(context)),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -244,13 +254,13 @@ class ArticleDetailScreen extends StatelessWidget {
                 Row(
                   children: [
                     VeyaPillTag(
-                      label: '${article.readTimeMinutes} min read',
+                      label: '${article.readTimeMinutes} ${AppStrings.of(context, 'minRead')}',
                       backgroundColor: AppColors.softSage(context),
                       color: accent,
                     ),
                     const SizedBox(width: 8),
-                    const DemoDataBadge(
-                      label: 'SAMPLE EDITORIAL',
+                    DemoDataBadge(
+                      label: AppStrings.of(context, 'sampleEditorial'),
                       compact: true,
                     ),
                   ],
@@ -290,7 +300,7 @@ class ArticleDetailScreen extends StatelessWidget {
                 const Divider(),
                 const SizedBox(height: 12),
                 Text(
-                  'Source & review note',
+                  AppStrings.of(context, 'sourceReviewNote'),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 6),
@@ -307,7 +317,7 @@ class ArticleDetailScreen extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => context.push('/assistant'),
                   icon: const Icon(Icons.auto_awesome_outlined),
-                  label: const Text('Ask Veya Assist a follow-up question'),
+                  label: Text(AppStrings.of(context, 'askFollowUp')),
                 ),
               ],
             ),

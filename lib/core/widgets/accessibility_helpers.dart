@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import '../constants/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -102,8 +103,8 @@ class ActiveAccessibilityBanner extends StatelessWidget {
         : (isDark ? AppColors.darkPrimary : AppColors.secondary);
 
     final parts = <String>[
-      if (prefs.tremorControl) 'Tremor Control',
-      if (prefs.blindAccessibility) 'Screen-Reader & High Contrast',
+      if (prefs.tremorControl) AppStrings.of(context, 'tremorBanner'),
+      if (prefs.blindAccessibility) AppStrings.of(context, 'blindBanner'),
     ];
 
     return Semantics(
@@ -140,7 +141,7 @@ class ActiveAccessibilityBanner extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Adjust',
+                    AppStrings.of(context, 'adjust'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -213,7 +214,7 @@ class AccessibleChartSummaryTable extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Screen-Reader Data Summary: $title',
+                    '${AppStrings.of(context, 'a11yTableTitle')}: $title',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

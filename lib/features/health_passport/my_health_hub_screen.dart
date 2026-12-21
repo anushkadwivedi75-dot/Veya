@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
@@ -20,10 +21,10 @@ class MyHealthHubScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Health'),
+        title: Text(AppStrings.of(context, 'myHealth')),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: AppStrings.of(context, 'profileSettings'),
             onPressed: () => context.push('/profile'),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -85,21 +86,21 @@ class MyHealthHubScreen extends ConsumerWidget {
                 Row(
                   children: [
                     _CountChip(
-                      label: 'Tests',
+                      label: AppStrings.of(context, 'testsLabel'),
                       count: tests.length,
                       color: AppColors.testingAccent(isDark),
                       onTap: () => context.push('/test-history'),
                     ),
                     const SizedBox(width: 10),
                     _CountChip(
-                      label: 'Symptoms',
+                      label: AppStrings.of(context, 'symptomsLabel'),
                       count: symptoms.length,
                       color: AppColors.insightsAccent(isDark),
                       onTap: () => context.go('/insights'),
                     ),
                     const SizedBox(width: 10),
                     _CountChip(
-                      label: 'Reports',
+                      label: AppStrings.of(context, 'reportsLabel'),
                       count: reports.length,
                       color: AppColors.reportsAccent(isDark),
                       onTap: () => context.push('/reports'),
@@ -108,13 +109,13 @@ class MyHealthHubScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
 
-                Text('Health Passport & Care',
+                Text(AppStrings.of(context, 'passportAndCare'),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 _HubMenuTile(
                   icon: Icons.badge_outlined,
-                  title: 'Health Passport & PDF Export',
-                  subtitle: 'Export selected records cleanly for your clinician',
+                  title: AppStrings.of(context, 'passportPdfTitle'),
+                  subtitle: AppStrings.of(context, 'passportPdfSub'),
                   bg: AppColors.softLavender(context),
                   fg: AppColors.testingAccent(isDark),
                   onTap: () => context.push('/passport'),
@@ -122,21 +123,21 @@ class MyHealthHubScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _HubMenuTile(
                   icon: Icons.upload_file_outlined,
-                  title: 'Medical Report Analyzer',
-                  subtitle: 'PDF/photo lab reports with manual OCR verification',
+                  title: AppStrings.of(context, 'reportAnalyzerTitle'),
+                  subtitle: AppStrings.of(context, 'reportAnalyzerSub'),
                   bg: AppColors.softRose(context),
                   fg: AppColors.reportsAccent(isDark),
                   onTap: () => context.push('/reports'),
                 ),
                 const SizedBox(height: 22),
 
-                Text('Dedicated Journeys',
+                Text(AppStrings.of(context, 'dedicatedJourneys'),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 _HubMenuTile(
                   icon: Icons.spa_outlined,
-                  title: 'PCOS Health Companion',
-                  subtitle: 'Ovulation, androgen & insulin education + notes',
+                  title: AppStrings.of(context, 'pcosCompanionFull'),
+                  subtitle: AppStrings.of(context, 'symptomsAndPrep'),
                   bg: AppColors.softLavender(context),
                   fg: AppColors.testingAccent(isDark),
                   onTap: () => context.push('/pcos'),
@@ -144,21 +145,21 @@ class MyHealthHubScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _HubMenuTile(
                   icon: Icons.air_rounded,
-                  title: 'Perimenopause Companion',
-                  subtitle: 'Hot flushes, sleep, mood, energy & FSH trends',
+                  title: AppStrings.of(context, 'periCompanionFull'),
+                  subtitle: AppStrings.of(context, 'sleepWarmthLog'),
                   bg: AppColors.softRose(context),
                   fg: AppColors.reportsAccent(isDark),
                   onTap: () => context.push('/perimenopause'),
                 ),
                 const SizedBox(height: 22),
 
-                Text('Support & Settings',
+                Text(AppStrings.of(context, 'supportAndSettings'),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 _HubMenuTile(
                   icon: Icons.auto_awesome_outlined,
-                  title: 'Veya Assist',
-                  subtitle: 'Educational hormone & report terminology guide',
+                  title: AppStrings.of(context, 'veyaAssist'),
+                  subtitle: AppStrings.of(context, 'veyaAssistSub'),
                   bg: AppColors.softSage(context),
                   fg: AppColors.learnAccent(isDark),
                   onTap: () => context.push('/assistant'),
@@ -166,8 +167,8 @@ class MyHealthHubScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _HubMenuTile(
                   icon: Icons.tune_rounded,
-                  title: 'Profile, Privacy & Settings',
-                  subtitle: 'Theme, language (EN/HI/MR), consent & data controls',
+                  title: AppStrings.of(context, 'profilePrivacyTitle'),
+                  subtitle: AppStrings.of(context, 'profilePrivacySub'),
                   bg: AppColors.subtleSurface(context),
                   fg: AppColors.textMain(context),
                   onTap: () => context.push('/profile'),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/insights_engine.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -51,7 +52,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hormone Insights'),
+        title: Text(AppStrings.of(context, 'hormoneInsights')),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 12),
@@ -73,7 +74,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               children: [
                 // Marker selector
                 Text(
-                  'Hormone history',
+                  AppStrings.of(context, 'hormoneHistory'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 10),
@@ -114,7 +115,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Unit: ${biomarkerMeta.defaultUnit} · Longitudinal entries',
+                                    '${AppStrings.of(context, 'unitLabel')}: ${biomarkerMeta.defaultUnit} · ${AppStrings.of(context, 'longitudinalEntries')}',
                                     style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ],
@@ -303,9 +304,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                             Icon(Icons.spa_outlined,
                                 color: AppColors.testingAccent(isDark)),
                             const SizedBox(height: 8),
-                            Text('PCOS Companion',
+                            Text(AppStrings.of(context, 'pcosCompanion'),
                                 style: Theme.of(context).textTheme.titleSmall),
-                            Text('Symptoms & prep',
+                            Text(AppStrings.of(context, 'symptomsAndPrep'),
                                 style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
@@ -323,9 +324,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                             Icon(Icons.air_rounded,
                                 color: AppColors.reportsAccent(isDark)),
                             const SizedBox(height: 8),
-                            Text('Perimenopause',
+                            Text(AppStrings.of(context, 'perimenopauseCompanion'),
                                 style: Theme.of(context).textTheme.titleSmall),
-                            Text('Sleep & warmth log',
+                            Text(AppStrings.of(context, 'sleepWarmthLog'),
                                 style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
@@ -337,8 +338,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
                 // Rules-based Contextual Insights
                 SectionHeader(
-                  title: 'Contextual Insights',
-                  subtitle: 'Observations only — never diagnostic predictions',
+                  title: AppStrings.of(context, 'contextualInsights'),
+                  subtitle: AppStrings.of(context, 'observationsOnlySub'),
                 ),
                 const SizedBox(height: 12),
                 ...insights.map(
@@ -387,8 +388,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
                 // Chronological Health Timeline
                 SectionHeader(
-                  title: 'Health Timeline',
-                  subtitle: 'Tests, symptoms, reports & consultations combined',
+                  title: AppStrings.of(context, 'healthTimeline'),
+                  subtitle: AppStrings.of(context, 'healthTimelineSub'),
                 ),
                 const SizedBox(height: 12),
                 ...timeline.take(10).map((ev) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:veya/core/routing/app_router.dart';
 import 'package:veya/core/services/assistant_service.dart';
 import 'package:veya/core/services/insights_engine.dart';
 import 'package:veya/core/services/pdf_export_service.dart';
@@ -146,6 +147,54 @@ void main() {
     );
     expect(enReply.text.toLowerCase(), contains('hypothyroidism'));
     expect(enReply.text.toLowerCase(), contains('textbook'));
+  });
+
+  testWidgets('Switching language uniformly translates app UI and accessibility banner',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const VeyaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Switch to Hindi & enable both accessibility modes
+    await container.read(languageProvider.notifier).setLanguage('hi');
+    await container.read(accessibilityProvider.notifier).setTremorControl(true);
+    await container.read(accessibilityProvider.notifier).setBlindAccessibility(true);
+    await container.read(sessionProvider.notifier).signInAsDemo();
+    await tester.pumpAndSettle();
+
+    // Enter home tab
+    final router = container.read(appRouterProvider);
+    router.go('/home');
+    await tester.pumpAndSettle();
+
+    // Verify uniform Hindi UI (nav, banner, demo badge, quick actions)
+    expect(find.text('होम'), findsOneWidget);
+    expect(find.text('मेरा स्वास्थ्य'), findsOneWidget);
+    expect(find.text('ट्रेमर नियंत्रण · स्क्रीन-रीडर और उच्च कॉन्ट्रास्ट'), findsOneWidget);
+    expect(find.text('डेमो डेटा'), findsWidgets);
+    expect(find.text('टेस्ट स्कैन करें'), findsOneWidget);
+
+    // Switch to Marathi and verify uniform Marathi UI
+    await container.read(languageProvider.notifier).setLanguage('mr');
+    await tester.pumpAndSettle();
+    expect(find.text('शिका'), findsOneWidget);
+    expect(find.text('माझे आरोग्य'), findsOneWidget);
+    expect(find.text('कंपन नियंत्रण · स्क्रीन-रीडर आणि उच्च कॉन्ट्रास्ट'), findsOneWidget);
+    expect(find.text('टेस्ट स्कॅन करा'), findsOneWidget);
   });
 
   test('PdfExportService builds a valid non-empty PDF document', () async {

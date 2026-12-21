@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
@@ -43,7 +44,7 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Test History'),
+        title: Text(AppStrings.of(context, 'testHistory')),
         actions: [
           IconButton(
             tooltip: _newestFirst ? 'Sort oldest first' : 'Sort newest first',
@@ -66,9 +67,9 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
             children: [
               TextField(
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'Search marker or test name...',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: AppStrings.of(context, 'searchMarkerHint'),
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
               const SizedBox(height: 12),
@@ -93,9 +94,9 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
                 child: filtered.isEmpty
                     ? EmptyStateView(
                         icon: Icons.search_off_rounded,
-                        title: 'No matching test records',
-                        subtitle: 'Try clearing your filter or scan a new test strip.',
-                        actionLabel: 'Scan a strip',
+                        title: AppStrings.of(context, 'noMatchingTests'),
+                        subtitle: AppStrings.of(context, 'testingHeroSub'),
+                        actionLabel: AppStrings.of(context, 'scanStrip'),
                         onAction: () => context.go('/test'),
                       )
                     : ListView.separated(
@@ -189,7 +190,7 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.of(ctx, 'cancel')),
           ),
           TextButton(
             onPressed: () async {
@@ -199,7 +200,7 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
               if (ctx.mounted) Navigator.pop(ctx);
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: Text(AppStrings.of(ctx, 'delete')),
           ),
         ],
       ),

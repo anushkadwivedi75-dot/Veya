@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/image_processing_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -218,7 +219,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Smart Strip Scanner'),
+        title: Text(AppStrings.of(context, 'smartStripScanner')),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 12),
@@ -241,7 +242,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
               children: [
                 // Marker selector chips
                 Text(
-                  'Select biomarker strip',
+                  AppStrings.of(context, 'selectBiomarkerStrip'),
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 8),
@@ -277,26 +278,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                   if (a11y.tremorControl) ...[
                     SoftInfoBanner(
                       icon: Icons.pan_tool_outlined,
-                      title: 'Tremor Control Guidance',
-                      text:
-                          'Rest your elbows or phone on a flat book/table for steady framing. Capture buttons are enlarged with double-tap protection.',
+                      title: AppStrings.of(context, 'tremorScannerTitle'),
+                      text: AppStrings.of(context, 'tremorScannerBody'),
                     ),
                     const SizedBox(height: 12),
                   ],
                   if (a11y.blindAccessibility) ...[
                     SoftInfoBanner(
                       icon: Icons.record_voice_over_outlined,
-                      title: 'Screen-Reader Framing Assistance',
-                      text:
-                          'Center the strip vertically inside the guide frame under bright indoor light, then tap the large Capture Strip button below. Quality checks will be announced after capture.',
+                      title: AppStrings.of(context, 'blindScannerTitle'),
+                      text: AppStrings.of(context, 'blindScannerBody'),
                     ),
                     const SizedBox(height: 12),
                   ],
                   SoftInfoBanner(
                     icon: Icons.wb_sunny_outlined,
-                    title: 'Scanning instructions',
-                    text:
-                        'Place the strip flat on a light, non-glossy surface. Align the C and T lines inside the vertical frame. Avoid shadows and direct flash.',
+                    title: AppStrings.of(context, 'scanningInstructions'),
+                    text: AppStrings.of(context, 'scanningInstructionsBody'),
                   ),
                   const SizedBox(height: 18),
                   Row(
@@ -305,7 +303,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                         child: OutlinedButton.icon(
                           onPressed: _pickFromGallery,
                           icon: const Icon(Icons.photo_library_outlined, size: 19),
-                          label: const Text('Gallery'),
+                          label: Text(AppStrings.of(context, 'gallery')),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -314,7 +312,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                         child: ElevatedButton.icon(
                           onPressed: _captureFromCamera,
                           icon: const Icon(Icons.camera_alt_outlined, size: 20),
-                          label: Text(_cameraReady ? 'Capture strip' : 'Simulate scan'),
+                          label: Text(_cameraReady
+                              ? AppStrings.of(context, 'captureStrip')
+                              : AppStrings.of(context, 'simulateScan')),
                         ),
                       ),
                     ],
@@ -399,7 +399,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                         child: OutlinedButton.icon(
                           onPressed: _analyzing ? null : _retake,
                           icon: const Icon(Icons.refresh_rounded, size: 19),
-                          label: const Text('Retake'),
+                          label: Text(AppStrings.of(context, 'retake')),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -418,7 +418,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                                 )
                               : const Icon(Icons.analytics_outlined, size: 19),
                           label: Text(
-                            _analyzing ? 'Analyzing...' : 'Generate demo result',
+                            _analyzing
+                                ? AppStrings.of(context, 'analyzing')
+                                : AppStrings.of(context, 'generateDemoResult'),
                           ),
                         ),
                       ),

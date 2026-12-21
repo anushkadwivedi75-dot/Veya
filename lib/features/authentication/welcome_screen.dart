@@ -29,12 +29,12 @@ class WelcomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Accessibility Setup',
+                    AppStrings.of(ctx, 'a11yTitle'),
                     style: Theme.of(ctx).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Adapt the entire app immediately. Change anytime in Settings.',
+                    AppStrings.of(ctx, 'a11ySubtitle'),
                     style: Theme.of(ctx).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 14),
@@ -44,10 +44,8 @@ class WelcomeScreen extends ConsumerWidget {
                       children: [
                         SwitchListTile(
                           secondary: const Icon(Icons.pan_tool_outlined),
-                          title: const Text('Tremor Control'),
-                          subtitle: const Text(
-                            'Larger targets, extra spacing, tap stabilization & calm motion.',
-                          ),
+                          title: Text(AppStrings.of(ctx, 'tremorTitle')),
+                          subtitle: Text(AppStrings.of(ctx, 'tremorSub')),
                           value: a11y.tremorControl,
                           onChanged: (v) {
                             ref
@@ -56,18 +54,16 @@ class WelcomeScreen extends ConsumerWidget {
                             announceForAccessibility(
                               ctx,
                               v
-                                  ? 'Tremor Control enabled. Larger buttons and tap stabilization are now active.'
-                                  : 'Tremor Control disabled.',
+                                  ? '${AppStrings.of(ctx, 'tremorTitle')} ON'
+                                  : '${AppStrings.of(ctx, 'tremorTitle')} OFF',
                             );
                           },
                         ),
                         const Divider(),
                         SwitchListTile(
                           secondary: const Icon(Icons.visibility_off_outlined),
-                          title: const Text('Blind / Screen-Reader Mode'),
-                          subtitle: const Text(
-                            'High contrast, larger bold text, spoken labels & chart tables.',
-                          ),
+                          title: Text(AppStrings.of(ctx, 'blindTitle')),
+                          subtitle: Text(AppStrings.of(ctx, 'blindSub')),
                           value: a11y.blindAccessibility,
                           onChanged: (v) {
                             ref
@@ -76,8 +72,8 @@ class WelcomeScreen extends ConsumerWidget {
                             announceForAccessibility(
                               ctx,
                               v
-                                  ? 'Blind and screen-reader accessibility enabled. High contrast and larger text are now active.'
-                                  : 'Blind and screen-reader accessibility disabled.',
+                                  ? '${AppStrings.of(ctx, 'blindTitle')} ON'
+                                  : '${AppStrings.of(ctx, 'blindTitle')} OFF',
                             );
                           },
                         ),
@@ -87,7 +83,7 @@ class WelcomeScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Done'),
+                    child: Text(AppStrings.of(ctx, 'done')),
                   ),
                 ],
               ),
@@ -223,7 +219,7 @@ class WelcomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const DemoDataBadge(label: 'PROTOTYPE · INDIA-FIRST FEMTECH'),
+                      DemoDataBadge(label: AppStrings.get('prototypeBadge', lang)),
                       const SizedBox(height: 14),
                       Text(
                         AppStrings.get('tagline', lang),
@@ -247,17 +243,17 @@ class WelcomeScreen extends ConsumerWidget {
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: const [
+                    children: [
                       VeyaPillTag(
-                        label: 'PCOS Context',
+                        label: AppStrings.get('pillPcos', lang),
                         icon: Icons.spa_outlined,
                       ),
                       VeyaPillTag(
-                        label: 'Perimenopause Support',
+                        label: AppStrings.get('pillPeri', lang),
                         icon: Icons.air_rounded,
                       ),
                       VeyaPillTag(
-                        label: 'At-Home Strip Scanner',
+                        label: AppStrings.get('pillScanner', lang),
                         icon: Icons.document_scanner_outlined,
                       ),
                     ],
@@ -288,17 +284,18 @@ class WelcomeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Accessibility Options',
+                              AppStrings.get('a11yOptions', lang),
                               style: theme.textTheme.titleSmall,
                             ),
                             Text(
                               a11y.anyEnabled
                                   ? [
-                                      if (a11y.tremorControl) 'Tremor Control ON',
+                                      if (a11y.tremorControl)
+                                        AppStrings.get('tremorBanner', lang),
                                       if (a11y.blindAccessibility)
-                                        'Blind / High-Contrast ON',
+                                        AppStrings.get('blindBanner', lang),
                                     ].join(' · ')
-                                  : 'Tremor control & blind accessibility',
+                                  : AppStrings.get('a11yOptionsSub', lang),
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -331,7 +328,7 @@ class WelcomeScreen extends ConsumerWidget {
                           if (context.mounted) context.go('/home');
                         },
                         icon: const Icon(Icons.explore_outlined, size: 18),
-                        label: const Text('Explore with Demo Profile'),
+                        label: Text(AppStrings.get('exploreDemo', lang)),
                       ),
                     ],
                   ),

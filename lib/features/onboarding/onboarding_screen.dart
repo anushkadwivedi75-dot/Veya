@@ -90,11 +90,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 icon: const Icon(Icons.arrow_back_rounded),
               )
             : null,
-        title: Text('Step ${_step + 1} of $_totalSteps'),
+        title: Text(
+          '${AppStrings.of(context, 'stepOf')} ${_step + 1} ${AppStrings.of(context, 'ofWord')} $_totalSteps',
+        ),
         actions: [
           TextButton(
             onPressed: _finish,
-            child: const Text('Skip'),
+            child: Text(AppStrings.of(context, 'skip')),
           ),
         ],
       ),
@@ -144,7 +146,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     }
                   },
                   child: Text(
-                    _step < _totalSteps - 1 ? 'Continue' : 'Finish & open VEYA',
+                    _step < _totalSteps - 1
+                        ? AppStrings.of(context, 'continueBtn')
+                        : AppStrings.of(context, 'finishOpenVeya'),
                   ),
                 ),
               ),
@@ -164,12 +168,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Accessibility & comfort',
+              AppStrings.of(context, 'a11yOnboardTitle'),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Tailor VEYA for steady tapping or screen-reader clarity. Turning either option on adapts the entire app right away.',
+              AppStrings.of(context, 'a11yOnboardSub'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 22),
@@ -188,22 +192,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   iconColor: isDark ? AppColors.darkPrimary : AppColors.secondary,
                 ),
                 title: Text(
-                  'Tremor Control',
+                  AppStrings.of(context, 'tremorTitle'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  'Designed for older adults or shaky hands: larger buttons, extra spacing, accidental double-tap protection, bigger sliders, and calm reduced motion.',
+                  AppStrings.of(context, 'tremorSub'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 value: a11y.tremorControl,
                 onChanged: (v) {
                   ref.read(accessibilityProvider.notifier).setTremorControl(v);
-                  announceForAccessibility(
-                    context,
-                    v
-                        ? 'Tremor Control enabled across VEYA.'
-                        : 'Tremor Control disabled.',
-                  );
+                  announceForAccessibility(context, AppStrings.of(context, 'tremorTitle'));
                 },
               ),
             ),
@@ -223,11 +222,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   iconColor: isDark ? AppColors.darkSage : AppColors.sageDeep,
                 ),
                 title: Text(
-                  'Blind / Screen-Reader Mode',
+                  AppStrings.of(context, 'blindTitle'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  'High-contrast borders, larger bold typography, full TalkBack/VoiceOver descriptions, live announcements, and text tables for hormone charts.',
+                  AppStrings.of(context, 'blindSub'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 value: a11y.blindAccessibility,
@@ -235,12 +234,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ref
                       .read(accessibilityProvider.notifier)
                       .setBlindAccessibility(v);
-                  announceForAccessibility(
-                    context,
-                    v
-                        ? 'Blind and screen-reader accessibility enabled across VEYA.'
-                        : 'Blind and screen-reader accessibility disabled.',
-                  );
+                  announceForAccessibility(context, AppStrings.of(context, 'blindTitle'));
                 },
               ),
             ),
@@ -248,8 +242,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             SoftInfoBanner(
               icon: Icons.check_circle_outline_rounded,
               text: a11y.anyEnabled
-                  ? 'Active now! Notice how controls, contrast, and text adapt immediately. You can adjust this anytime in Profile & Settings.'
-                  : 'Both options are optional and can be toggled anytime from Profile & Settings.',
+                  ? AppStrings.of(context, 'a11yActiveNote')
+                  : AppStrings.of(context, 'a11yOptionalNote'),
             ),
           ],
         );
@@ -259,16 +253,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'A little about you',
+              AppStrings.of(context, 'aboutYou'),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Used only to tailor educational articles and context. You can skip or change these anytime.',
+              AppStrings.of(context, 'aboutYouSub'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
-            Text('Age group', style: Theme.of(context).textTheme.titleMedium),
+            Text(AppStrings.of(context, 'ageGroup'),
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             Wrap(
               spacing: 10,
@@ -283,14 +278,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               }).toList(),
             ),
             const SizedBox(height: 26),
-            Text('Preferred language', style: Theme.of(context).textTheme.titleMedium),
+            Text(AppStrings.of(context, 'preferredLanguage'),
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             ...AppStrings.supportedLanguages.map((lang) {
               final selected = _language == lang.code;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: VeyaCard(
-                  onTap: () => setState(() => _language = lang.code),
+                  onTap: () {
+                    setState(() => _language = lang.code);
+                    ref.read(languageProvider.notifier).setLanguage(lang.code);
+                  },
                   color: selected
                       ? AppColors.softLavender(context)
                       : AppColors.cardSurface(context),
@@ -323,21 +322,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'What brings you to VEYA?',
+              AppStrings.of(context, 'whatBringsYou'),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Choose your primary focus — you can always explore both PCOS and perimenopause modules.',
+              AppStrings.of(context, 'whatBringsYouSub'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 22),
             _interestCard(
               context,
               interest: HealthInterest.pcos,
-              title: 'PCOS Support',
-              subtitle:
-                  'Explore ovulatory markers, insulin resistance education, symptom patterns, and clinician prep.',
+              title: AppStrings.of(context, 'pcosSupportTitle'),
+              subtitle: AppStrings.of(context, 'pcosSupportSub'),
               icon: Icons.spa_outlined,
               tint: AppColors.softLavender(context),
               accent: isDark ? AppColors.darkPrimary : AppColors.secondary,
@@ -346,9 +344,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             _interestCard(
               context,
               interest: HealthInterest.perimenopause,
-              title: 'Perimenopause Support',
-              subtitle:
-                  'Understand hot flushes, sleep shifts, mood, FSH/E3G trends, and midlife health.',
+              title: AppStrings.of(context, 'periSupportTitle'),
+              subtitle: AppStrings.of(context, 'periSupportSub'),
               icon: Icons.air_rounded,
               tint: AppColors.softRose(context),
               accent: isDark ? AppColors.darkRose : AppColors.roseDeep,
@@ -357,9 +354,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             _interestCard(
               context,
               interest: HealthInterest.general,
-              title: 'General Hormonal Health',
-              subtitle:
-                  'Keep structured lab records, learn hormone basics, and explore at your own pace.',
+              title: AppStrings.of(context, 'generalSupportTitle'),
+              subtitle: AppStrings.of(context, 'generalSupportSub'),
               icon: Icons.auto_awesome_outlined,
               tint: AppColors.softSage(context),
               accent: isDark ? AppColors.darkSage : AppColors.sageDeep,
@@ -372,12 +368,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Relevant symptoms (optional)',
+              AppStrings.of(context, 'relevantSymptoms'),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Selecting symptoms helps organize your journal. VEYA never infers a diagnosis from these answers.',
+              AppStrings.of(context, 'relevantSymptomsSub'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
@@ -409,36 +405,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Medical context & consent',
+              AppStrings.of(context, 'medicalContextTitle'),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Both fields below are completely optional. Providing them keeps your Health Passport ready for clinic visits.',
+              AppStrings.of(context, 'medicalContextSub'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
             TextField(
               controller: _diagnosisCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Existing clinician-confirmed diagnosis (optional)',
-                hintText: 'Leave blank if none or prefer not to share',
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context, 'diagnosisLabel'),
               ),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _medicationCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Current medications / supplements (optional)',
-                hintText: 'Comma-separated, e.g., Vitamin D3, Iron',
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context, 'medicationsLabel'),
               ),
             ),
             const SizedBox(height: 22),
             SoftInfoBanner(
-              title: 'Why we ask for sensitive health data',
+              title: AppStrings.of(context, 'whySensitiveTitle'),
               icon: Icons.privacy_tip_outlined,
-              text:
-                  'Your health details are stored locally on this device in this prototype to personalize your educational library and Health Passport PDF. VEYA does not sell health data or make automatic diagnoses.',
+              text: AppStrings.of(context, 'whySensitiveBody'),
             ),
             const SizedBox(height: 14),
             SwitchListTile(
@@ -446,11 +439,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               value: _consentGranted,
               onChanged: (v) => setState(() => _consentGranted = v),
               title: Text(
-                'Consent to store health preferences',
+                AppStrings.of(context, 'consentToggleTitle'),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               subtitle: Text(
-                'You can withdraw consent or delete all records anytime in Profile & Settings.',
+                AppStrings.of(context, 'consentToggleSub'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

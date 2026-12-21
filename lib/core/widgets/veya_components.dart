@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'accessibility_helpers.dart';
@@ -7,16 +8,17 @@ import 'accessibility_helpers.dart';
 class DemoDataBadge extends StatelessWidget {
   const DemoDataBadge({
     super.key,
-    this.label = 'DEMO DATA',
+    this.label,
     this.compact = false,
   });
 
-  final String label;
+  final String? label;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final text = label ?? AppStrings.of(context, 'demoDataLabel');
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 7 : 9,
@@ -41,7 +43,7 @@ class DemoDataBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              label,
+              text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(

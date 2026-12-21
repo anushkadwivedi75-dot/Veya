@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/constants/app_strings.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/providers/veya_providers.dart';
@@ -40,6 +41,7 @@ class VeyaApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
     final a11y = ref.watch(accessibilityProvider);
+    final lang = ref.watch(languageProvider);
 
     final light = AppTheme.applyAccessibility(AppTheme.lightTheme, a11y);
     final dark = AppTheme.applyAccessibility(AppTheme.darkTheme, a11y);
@@ -59,15 +61,18 @@ class VeyaApp extends ConsumerWidget {
         final currentScale = mq.textScaler.scale(1.0);
         final targetScale = currentScale < minScale ? minScale : currentScale;
 
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: TextScaler.linear(targetScale.clamp(1.0, 1.55)),
-            boldText: a11y.blindAccessibility || mq.boldText,
-            disableAnimations: a11y.tremorControl || mq.disableAnimations,
-            accessibleNavigation:
-                a11y.blindAccessibility || mq.accessibleNavigation,
+        return VeyaLangScope(
+          languageCode: lang,
+          child: MediaQuery(
+            data: mq.copyWith(
+              textScaler: TextScaler.linear(targetScale.clamp(1.0, 1.55)),
+              boldText: a11y.blindAccessibility || mq.boldText,
+              disableAnimations: a11y.tremorControl || mq.disableAnimations,
+              accessibleNavigation:
+                  a11y.blindAccessibility || mq.accessibleNavigation,
+            ),
+            child: child ?? const SizedBox.shrink(),
           ),
-          child: child ?? const SizedBox.shrink(),
         );
       },
     );

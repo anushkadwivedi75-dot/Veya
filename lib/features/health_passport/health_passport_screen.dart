@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/services/pdf_export_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -140,7 +141,7 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
     final consultations = ref.watch(consultationsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Health Passport')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'healthPassport'))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -172,7 +173,7 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Age group: ${profile.ageGroup} · Focus: ${profile.primaryInterest.label}',
+                        '${AppStrings.of(context, 'ageGroup')}: ${profile.ageGroup} · ${AppStrings.of(context, 'focusLabel')}: ${AppStrings.interestLabel(profile.primaryInterest, VeyaLangScope.of(context))}',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       if (profile.medications.isNotEmpty) ...[
@@ -188,7 +189,7 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                 const SizedBox(height: 20),
 
                 Text(
-                  'Select sections to include in PDF',
+                  AppStrings.of(context, 'selectPdfSections'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
@@ -200,21 +201,21 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                         value: _includeTests,
                         onChanged: (v) =>
                             setState(() => _includeTests = v ?? true),
-                        title: Text('Test records (${tests.length})'),
+                        title: Text('${AppStrings.of(context, 'testRecordsItem')} (${tests.length})'),
                       ),
                       const Divider(),
                       CheckboxListTile(
                         value: _includeSymptoms,
                         onChanged: (v) =>
                             setState(() => _includeSymptoms = v ?? true),
-                        title: Text('Symptom history (${symptoms.length})'),
+                        title: Text('${AppStrings.of(context, 'symptomHistoryItem')} (${symptoms.length})'),
                       ),
                       const Divider(),
                       CheckboxListTile(
                         value: _includeReports,
                         onChanged: (v) =>
                             setState(() => _includeReports = v ?? true),
-                        title: Text('Uploaded lab reports (${reports.length})'),
+                        title: Text('${AppStrings.of(context, 'uploadedReportsItem')} (${reports.length})'),
                       ),
                       const Divider(),
                       CheckboxListTile(
@@ -222,7 +223,7 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                         onChanged: (v) =>
                             setState(() => _includeConsultations = v ?? true),
                         title: Text(
-                            'Consultation notes (${consultations.length})'),
+                            '${AppStrings.of(context, 'consultationNotesItem')} (${consultations.length})'),
                       ),
                     ],
                   ),
@@ -236,7 +237,7 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                       setState(() => _explicitShareConsent = v ?? false),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    'I explicitly consent to export these selected health records as a PDF for personal review or sharing with my clinician.',
+                    AppStrings.of(context, 'pdfShareConsent'),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -255,14 +256,16 @@ class _HealthPassportScreenState extends ConsumerState<HealthPassportScreen> {
                         )
                       : const Icon(Icons.picture_as_pdf_outlined),
                   label: Text(
-                    _exporting ? 'Generating PDF...' : 'Export Health Passport PDF',
+                    _exporting
+                        ? AppStrings.of(context, 'generatingPdf')
+                        : AppStrings.of(context, 'exportPdfBtn'),
                   ),
                 ),
                 const SizedBox(height: 24),
 
                 SectionHeader(
-                  title: 'Consultation Notes',
-                  actionLabel: 'Add note',
+                  title: AppStrings.of(context, 'consultationNotesItem'),
+                  actionLabel: AppStrings.of(context, 'addNote'),
                   onAction: _addConsultationNote,
                 ),
                 const SizedBox(height: 10),

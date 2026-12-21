@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
@@ -74,19 +75,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Reset password', style: Theme.of(ctx).textTheme.headlineMedium),
+            Text(AppStrings.of(ctx, 'resetPassword'),
+                style: Theme.of(ctx).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text(
-              'Enter your email address. In this local prototype, password reset simulates sending a recovery link.',
+              AppStrings.of(ctx, 'loginSubtitle'),
               style: Theme.of(ctx).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: resetCtrl,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
-                prefixIcon: Icon(Icons.mail_outline_rounded),
+              decoration: InputDecoration(
+                labelText: AppStrings.of(ctx, 'email'),
+                prefixIcon: const Icon(Icons.mail_outline_rounded),
               ),
             ),
             const SizedBox(height: 16),
@@ -95,20 +97,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 await ref
                     .read(authServiceProvider)
                     .sendPasswordReset(resetCtrl.text.trim());
-                if (ctx.mounted) {
-                  Navigator.pop(ctx);
-                }
+                if (ctx.mounted) Navigator.pop(ctx);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Demo reset flow completed. If configured, a reset email would be sent.',
-                      ),
+                    SnackBar(
+                      content: Text(AppStrings.of(context, 'sendResetLink')),
                     ),
                   );
                 }
               },
-              child: const Text('Send reset link'),
+              child: Text(AppStrings.of(ctx, 'sendResetLink')),
             ),
           ],
         ),
@@ -119,7 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Log in')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'login'))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -133,12 +131,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const VeyaLogoMark(size: 46),
                   const SizedBox(height: 18),
                   Text(
-                    'Welcome back',
+                    AppStrings.of(context, 'welcomeBack'),
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Sign in to access your hormone records, strip scans, and health library.',
+                    AppStrings.of(context, 'loginSubtitle'),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 24),
@@ -157,10 +155,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context, 'email'),
                       hintText: 'you@example.com',
-                      prefixIcon: Icon(Icons.mail_outline_rounded),
+                      prefixIcon: const Icon(Icons.mail_outline_rounded),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Please enter your email';
@@ -197,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: _showForgotPasswordSheet,
-                      child: const Text('Forgot password?'),
+                      child: Text(AppStrings.of(context, 'forgotPassword')),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -212,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Log in'),
+                        : Text(AppStrings.of(context, 'login')),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -221,19 +219,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       if (context.mounted) context.go('/home');
                     },
                     icon: const Icon(Icons.science_outlined, size: 18),
-                    label: const Text('Use Demo Account (Ananya)'),
+                    label: Text(AppStrings.of(context, 'useDemoAccount')),
                   ),
                   const SizedBox(height: 18),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'New to VEYA?',
+                        AppStrings.of(context, 'newToVeya'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       TextButton(
                         onPressed: () => context.pushReplacement('/register'),
-                        child: const Text('Create account'),
+                        child: Text(AppStrings.of(context, 'createAccount')),
                       ),
                     ],
                   ),
@@ -310,7 +308,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'createAccount'))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -324,12 +322,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const VeyaLogoMark(size: 46),
                   const SizedBox(height: 18),
                   Text(
-                    'Begin with clarity',
+                    AppStrings.of(context, 'beginClarity'),
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Passwords are cryptographically hashed locally — never stored in plain text.',
+                    AppStrings.of(context, 'registerSubtitle'),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 22),
@@ -347,10 +345,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   TextFormField(
                     controller: _nameCtrl,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Full name',
-                      hintText: 'e.g., Meera Nair',
-                      prefixIcon: Icon(Icons.person_outline_rounded),
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context, 'fullName'),
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                     validator: (v) =>
                         (v == null || v.trim().length < 2) ? 'Enter your name' : null,
@@ -359,10 +356,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email address',
-                      hintText: 'you@example.com',
-                      prefixIcon: Icon(Icons.mail_outline_rounded),
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context, 'email'),
+                      prefixIcon: const Icon(Icons.mail_outline_rounded),
                     ),
                     validator: (v) {
                       if (v == null || !v.contains('@') || !v.contains('.')) {
@@ -376,8 +372,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _passwordCtrl,
                     obscureText: _obscure,
                     decoration: InputDecoration(
-                      labelText: 'Password',
-                      hintText: 'Minimum 6 characters',
+                      labelText: AppStrings.of(context, 'password'),
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _obscure = !_obscure),
@@ -399,7 +394,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(
-                      'I understand VEYA stores sensitive health notes privately and does not provide medical diagnosis.',
+                      AppStrings.of(context, 'privacyConsentCheck'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -415,19 +410,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Continue to personalization'),
+                        : Text(AppStrings.of(context, 'continueOnboarding')),
                   ),
                   const SizedBox(height: 14),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Already have an account?',
+                        AppStrings.of(context, 'alreadyAccount'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       TextButton(
                         onPressed: () => context.pushReplacement('/login'),
-                        child: const Text('Log in'),
+                        child: Text(AppStrings.of(context, 'login')),
                       ),
                     ],
                   ),

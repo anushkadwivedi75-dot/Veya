@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
@@ -23,7 +24,7 @@ class TestResultScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recorded Result')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'recordedResult'))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -57,7 +58,10 @@ class TestResultScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             VeyaPillTag(
-                              label: record.category.label,
+                              label: AppStrings.testCategoryLabel(
+                                record.category,
+                                VeyaLangScope.of(context),
+                              ),
                               color: accent,
                               backgroundColor: accent.withValues(alpha: 0.14),
                             ),
@@ -115,26 +119,26 @@ class TestResultScreen extends StatelessWidget {
                 const SizedBox(height: 18),
 
                 _DetailBlock(
-                  title: 'Test & Marker',
+                  title: AppStrings.of(context, 'testAndMarker'),
                   body: '${record.testName}\n${record.biomarkerName} (${record.biomarkerCode})',
                   icon: Icons.biotech_outlined,
                 ),
                 const SizedBox(height: 12),
                 _DetailBlock(
-                  title: 'Result Explanation',
+                  title: AppStrings.of(context, 'resultExplanation'),
                   body: record.interpretation,
                   icon: Icons.lightbulb_outline_rounded,
                 ),
                 const SizedBox(height: 12),
                 _DetailBlock(
-                  title: 'Manufacturer Reference Note',
+                  title: AppStrings.of(context, 'manufacturerRefNote'),
                   body: record.referenceInfo,
                   icon: Icons.menu_book_outlined,
                 ),
                 const SizedBox(height: 12),
                 SoftInfoBanner(
                   icon: Icons.warning_amber_rounded,
-                  title: 'Limitations & uncertainty',
+                  title: AppStrings.of(context, 'limitationsUncertainty'),
                   text: record.limitations,
                   backgroundColor: isDark
                       ? AppColors.darkWarningSoft
@@ -148,7 +152,7 @@ class TestResultScreen extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: () => context.go('/learn'),
                         icon: const Icon(Icons.menu_book_outlined, size: 18),
-                        label: const Text('Learn more'),
+                        label: Text(AppStrings.of(context, 'learnMore')),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -156,7 +160,7 @@ class TestResultScreen extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => context.go('/insights'),
                         icon: const Icon(Icons.auto_graph_rounded, size: 18),
-                        label: const Text('View trends'),
+                        label: Text(AppStrings.of(context, 'viewTrends')),
                       ),
                     ),
                   ],
@@ -164,7 +168,7 @@ class TestResultScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () => context.push('/test-history'),
-                  child: const Text('Open full test history'),
+                  child: Text(AppStrings.of(context, 'openFullHistory')),
                 ),
               ],
             ),

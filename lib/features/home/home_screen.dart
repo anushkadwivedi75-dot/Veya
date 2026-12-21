@@ -164,7 +164,7 @@ class HomeScreen extends ConsumerWidget {
                                       Text(
                                         latestTest != null
                                             ? '${latestTest.biomarkerCode} · ${latestTest.formattedResult}'
-                                            : 'No tests recorded yet',
+                                            : AppStrings.get('noTestsYet', lang),
                                         style: Theme.of(context)
                                             .textTheme
                                             .headlineLarge
@@ -177,8 +177,8 @@ class HomeScreen extends ConsumerWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         latestTest != null
-                                            ? '${latestTest.testName}\nRecorded ${DateFormat('d MMM yyyy').format(latestTest.timestamp)}'
-                                            : 'Scan a compatible strip to start building longitudinal context.',
+                                            ? '${latestTest.testName}\n${AppStrings.get('recordedOn', lang)} ${DateFormat('d MMM yyyy').format(latestTest.timestamp)}'
+                                            : AppStrings.get('testingHeroSub', lang),
                                         style: Theme.of(context).textTheme.bodySmall,
                                       ),
                                     ],
@@ -200,7 +200,7 @@ class HomeScreen extends ConsumerWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'Focus: ${profile.primaryInterest.label} · Non-diagnostic tracking',
+                                    '${AppStrings.get('focusLabel', lang)}: ${AppStrings.interestLabel(profile.primaryInterest, lang)} · ${AppStrings.get('nonDiagnosticTracking', lang)}',
                                     style: Theme.of(context).textTheme.bodySmall,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -270,7 +270,7 @@ class HomeScreen extends ConsumerWidget {
                               _QuickActionCard(
                                 width: itemWidth,
                                 title: AppStrings.get('scanTest', lang),
-                                subtitle: 'Guided strip camera',
+                                subtitle: AppStrings.get('scanTestSub', lang),
                                 icon: Icons.document_scanner_outlined,
                                 bg: AppColors.softLavender(context),
                                 accent: AppColors.testingAccent(isDark),
@@ -279,7 +279,7 @@ class HomeScreen extends ConsumerWidget {
                               _QuickActionCard(
                                 width: itemWidth,
                                 title: AppStrings.get('addReport', lang),
-                                subtitle: 'PDF or lab photo',
+                                subtitle: AppStrings.get('addReportSub', lang),
                                 icon: Icons.upload_file_outlined,
                                 bg: AppColors.softRose(context),
                                 accent: AppColors.reportsAccent(isDark),
@@ -288,7 +288,7 @@ class HomeScreen extends ConsumerWidget {
                               _QuickActionCard(
                                 width: itemWidth,
                                 title: AppStrings.get('logSymptoms', lang),
-                                subtitle: 'Daily check-in',
+                                subtitle: AppStrings.get('logSymptomsSub', lang),
                                 icon: Icons.edit_note_rounded,
                                 bg: isDark
                                     ? AppColors.darkSurfaceAlt
@@ -299,7 +299,7 @@ class HomeScreen extends ConsumerWidget {
                               _QuickActionCard(
                                 width: itemWidth,
                                 title: AppStrings.get('healthLibrary', lang),
-                                subtitle: 'Simple hormone guides',
+                                subtitle: AppStrings.get('healthLibrarySub', lang),
                                 icon: Icons.menu_book_outlined,
                                 bg: AppColors.softSage(context),
                                 accent: AppColors.learnAccent(isDark),
@@ -335,12 +335,12 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Have a question about hormones?',
+                                    AppStrings.get('haveQuestion', lang),
                                     style: Theme.of(context).textTheme.titleSmall,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Ask Veya Assist to explain lab terms, PCOS vs PCOD, or perimenopause.',
+                                    AppStrings.get('haveQuestionSub', lang),
                                     style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ],
@@ -380,7 +380,8 @@ class HomeScreen extends ConsumerWidget {
                     // Personalized educational reading
                     SectionHeader(
                       title: AppStrings.get('forYou', lang),
-                      subtitle: 'Curated for ${profile.primaryInterest.label}',
+                      subtitle:
+                          '${AppStrings.get('curatedFor', lang)} ${AppStrings.interestLabel(profile.primaryInterest, lang)}',
                       actionLabel: AppStrings.get('viewAll', lang),
                       onAction: () => context.go('/learn'),
                     ),
@@ -403,7 +404,8 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   VeyaPillTag(
-                                    label: article.category,
+                                    label: AppStrings.articleCategory(
+                                        article.category, lang),
                                     backgroundColor: AppColors.softSage(context),
                                     color: AppColors.learnAccent(isDark),
                                   ),
@@ -416,7 +418,7 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                   const Spacer(),
                                   Text(
-                                    '${article.readTimeMinutes} min read · Sample editorial',
+                                    '${article.readTimeMinutes} ${AppStrings.get('minRead', lang)} · ${AppStrings.get('sampleEditorialNote', lang)}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context).textTheme.bodySmall,
@@ -452,19 +454,14 @@ class HomeScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Updates & Reminders', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(AppStrings.of(ctx, 'notificationsTitle'),
+                style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 14),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.science_outlined),
-              title: Text('Prototype Demo Mode active'),
-              subtitle: Text('Simulated strip readings are labeled DEMO DATA.'),
-            ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.description_outlined),
-              title: Text('Review pending lab report fields'),
-              subtitle: Text('2 sample fields are marked for manual verification.'),
+              leading: const Icon(Icons.science_outlined),
+              title: Text(AppStrings.of(ctx, 'demoDataLabel')),
+              subtitle: Text(AppStrings.of(ctx, 'demoDisclaimer')),
             ),
           ],
         ),
@@ -497,7 +494,8 @@ class HomeScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Quick symptom log', style: Theme.of(ctx).textTheme.titleLarge),
+                Text(AppStrings.of(ctx, 'quickSymptomLog'),
+                    style: Theme.of(ctx).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -512,7 +510,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Intensity: ${severity.round()} / 5',
+                  '${AppStrings.of(ctx, 'intensityLabel')}: ${severity.round()} / 5',
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 Slider(
@@ -524,9 +522,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 TextField(
                   controller: noteCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Optional note',
-                    hintText: 'Context such as sleep, stress, or timing',
+                  decoration: InputDecoration(
+                    labelText: AppStrings.of(ctx, 'optionalNote'),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -549,11 +546,11 @@ class HomeScreen extends ConsumerWidget {
                     if (ctx.mounted) {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Logged "$selected"')),
+                        SnackBar(content: Text('"$selected"')),
                       );
                     }
                   },
-                  child: const Text('Save symptom entry'),
+                  child: Text(AppStrings.of(ctx, 'saveSymptomBtn')),
                 ),
               ],
             ),

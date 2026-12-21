@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
@@ -133,7 +134,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final accent = AppColors.reportsAccent(isDark);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Medical Reports')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'medicalReports'))),
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
@@ -150,9 +151,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   icon: Icons.document_scanner_outlined,
                   backgroundColor: AppColors.softRose(context),
                   foregroundColor: accent,
-                  title: 'OCR Analyzer Prototype',
-                  text:
-                      'No external OCR or AI API is connected yet. Uploaded reports are stored with editable fields — VEYA never invents clinical values or treats a report as a standalone diagnosis.',
+                  title: AppStrings.of(context, 'ocrPrototypeTitle'),
+                  text: AppStrings.of(context, 'ocrPrototypeBody'),
                 ),
                 const SizedBox(height: 16),
 
@@ -163,7 +163,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         onPressed: _uploading ? null : _uploadPdf,
                         style: ElevatedButton.styleFrom(backgroundColor: accent),
                         icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                        label: const Text('Upload PDF'),
+                        label: Text(AppStrings.of(context, 'uploadPdf')),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -171,7 +171,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _uploading ? null : _uploadImage,
                         icon: const Icon(Icons.image_outlined, size: 18),
-                        label: const Text('Upload Photo'),
+                        label: Text(AppStrings.of(context, 'uploadPhoto')),
                       ),
                     ),
                   ],
@@ -183,9 +183,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 const SizedBox(height: 22),
 
                 SectionHeader(
-                  title: 'Stored Reports',
-                  subtitle: '${reports.length} document${reports.length == 1 ? '' : 's'}',
-                  actionLabel: 'Manual entry',
+                  title: AppStrings.of(context, 'storedReports'),
+                  subtitle: '${reports.length} ${AppStrings.of(context, 'reportsLabel')}',
+                  actionLabel: AppStrings.of(context, 'manualEntry'),
                   onAction: _showManualReportDialog,
                 ),
                 const SizedBox(height: 10),
@@ -243,12 +243,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     runSpacing: 6,
                                     children: [
                                       VeyaPillTag(
-                                        label: '${r.extractedFields.length} fields',
+                                        label: '${r.extractedFields.length} ${AppStrings.of(context, 'fieldsLabel')}',
                                       ),
                                       if (r.extractedFields
                                           .any((f) => f.needsReview))
                                         VeyaPillTag(
-                                          label: 'Needs review',
+                                          label: AppStrings.of(context, 'needsReview'),
                                           color: AppColors.warning,
                                           backgroundColor: isDark
                                               ? AppColors.darkWarningSoft
@@ -308,13 +308,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 const SizedBox(height: 14),
                 SoftInfoBanner(
-                  title: 'Plain-language summary',
+                  title: AppStrings.of(ctx, 'plainLangSummary'),
                   icon: Icons.translate_rounded,
                   text: report.aiSummary,
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Extracted fields (tap to correct)',
+                  AppStrings.of(ctx, 'extractedFields'),
                   style: Theme.of(ctx).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 10),

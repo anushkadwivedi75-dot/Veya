@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
@@ -35,13 +36,13 @@ class PerimenopauseCompanionScreen extends ConsumerWidget {
         : sleepEntries.reduce((a, b) => a + b) / sleepEntries.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Perimenopause Companion')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'periCompanionFull'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showPerimenopauseLogSheet(context, ref),
         backgroundColor: accent,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Log transition'),
+        label: Text(AppStrings.of(context, 'logTransition')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -76,7 +77,7 @@ class PerimenopauseCompanionScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Navigating the broader transition',
+                        AppStrings.of(context, 'navigatingTransition'),
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 4),
@@ -107,7 +108,7 @@ class PerimenopauseCompanionScreen extends ConsumerWidget {
                                   .headlineMedium
                                   ?.copyWith(color: accent),
                             ),
-                            Text('Avg logged sleep',
+                            Text(AppStrings.of(context, 'avgLoggedSleep'),
                                 style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
@@ -139,8 +140,8 @@ class PerimenopauseCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 22),
 
                 SectionHeader(
-                  title: 'Hot flush, sleep & mood journal',
-                  actionLabel: 'Log',
+                  title: AppStrings.of(context, 'hotFlushJournal'),
+                  actionLabel: AppStrings.of(context, 'add'),
                   onAction: () => _showPerimenopauseLogSheet(context, ref),
                 ),
                 const SizedBox(height: 10),
@@ -222,7 +223,7 @@ class PerimenopauseCompanionScreen extends ConsumerWidget {
                         onPressed: () => context.push('/passport'),
                         style: ElevatedButton.styleFrom(backgroundColor: accent),
                         icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                        label: const Text('Clinic Summary'),
+                        label: Text(AppStrings.of(context, 'clinicSummary')),
                       ),
                     ),
                   ],

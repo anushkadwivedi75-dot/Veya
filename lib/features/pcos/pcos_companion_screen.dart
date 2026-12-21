@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
@@ -30,13 +31,13 @@ class PcosCompanionScreen extends ConsumerWidget {
     final reports = ref.watch(reportsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PCOS Health Companion')),
+      appBar: AppBar(title: Text(AppStrings.of(context, 'pcosCompanionFull'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showPcosLogSheet(context, ref),
         backgroundColor: accent,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Log check-in'),
+        label: Text(AppStrings.of(context, 'logCheckIn')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -71,7 +72,7 @@ class PcosCompanionScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Beyond cycle counting',
+                        AppStrings.of(context, 'beyondCycleCounting'),
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 4),
@@ -85,13 +86,13 @@ class PcosCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 22),
 
                 Text(
-                  'Key pillars to understand',
+                  AppStrings.of(context, 'keyPillars'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
                 _pillarCard(
                   context,
-                  'Androgen Balance',
+                  AppStrings.of(context, 'androgenBalance'),
                   'Skin flares, hair thinning, or excess hair growth can reflect androgen signaling — clinicians evaluate these alongside blood panels.',
                   Icons.wb_twilight_rounded,
                   accent,
@@ -99,7 +100,7 @@ class PcosCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _pillarCard(
                   context,
-                  'Insulin Resistance',
+                  AppStrings.of(context, 'insulinResistance'),
                   'Afternoon energy dips and cravings can be worth discussing with your doctor alongside fasting glucose or HbA1c checks.',
                   Icons.bolt_outlined,
                   accent,
@@ -107,7 +108,7 @@ class PcosCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _pillarCard(
                   context,
-                  'Ovulatory Health',
+                  AppStrings.of(context, 'ovulatoryHealth'),
                   'Longer or unpredictable cycle spacing relates to ovulation patterns rather than just calendar dates.',
                   Icons.autorenew_rounded,
                   accent,
@@ -115,8 +116,8 @@ class PcosCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 22),
 
                 SectionHeader(
-                  title: 'Symptom & irregularity notes',
-                  actionLabel: 'Add',
+                  title: AppStrings.of(context, 'symptomNotes'),
+                  actionLabel: AppStrings.of(context, 'add'),
                   onAction: () => _showPcosLogSheet(context, ref),
                 ),
                 const SizedBox(height: 10),
@@ -162,8 +163,8 @@ class PcosCompanionScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
 
                 SectionHeader(
-                  title: 'Related Tests & Reports',
-                  actionLabel: 'Scan',
+                  title: AppStrings.of(context, 'relatedTestsReports'),
+                  actionLabel: AppStrings.of(context, 'scanStrip'),
                   onAction: () => context.push('/scanner/test-pcos-panel'),
                 ),
                 const SizedBox(height: 10),
@@ -229,7 +230,7 @@ class PcosCompanionScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Consultation preparation',
+                            Text(AppStrings.of(context, 'consultationPrep'),
                                 style: Theme.of(context).textTheme.titleSmall),
                             Text(
                               'Export a Health Passport PDF before your next gynecologist visit.',
