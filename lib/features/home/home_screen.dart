@@ -386,7 +386,8 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
-                      height: 162,
+                      height: (166 * MediaQuery.textScalerOf(context).scale(1.0))
+                          .clamp(166.0, 236.0),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: recommended.length,
@@ -416,6 +417,8 @@ class HomeScreen extends ConsumerWidget {
                                   const Spacer(),
                                   Text(
                                     '${article.readTimeMinutes} min read · Sample editorial',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ],

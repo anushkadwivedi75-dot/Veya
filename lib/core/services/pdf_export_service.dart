@@ -43,7 +43,7 @@ class PdfExportService {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'VEYA — HEALTH PASSPORT SUMMARY',
+                    'VEYA - HEALTH PASSPORT SUMMARY',
                     style: pw.TextStyle(
                       fontSize: 16,
                       fontWeight: pw.FontWeight.bold,
@@ -170,7 +170,7 @@ class PdfExportService {
                     (s) => pw.Padding(
                       padding: const pw.EdgeInsets.only(bottom: 5),
                       child: pw.Text(
-                        '• ${dateFmt.format(s.timestamp)} — ${s.symptom} (Severity ${s.severity}/5)${s.notes.isNotEmpty ? ': ${s.notes}' : ''}',
+                        '- ${dateFmt.format(s.timestamp)} - ${s.symptom} (Severity ${s.severity}/5)${s.notes.isNotEmpty ? ': ${s.notes}' : ''}',
                         style: const pw.TextStyle(fontSize: 9.5),
                       ),
                     ),
@@ -198,7 +198,7 @@ class PdfExportService {
                         style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                       ),
                       pw.Text(
-                        '${r.labName} • ${r.fileType}${r.isDemoData ? ' • DEMO DATA' : ''}',
+                        '${r.labName} | ${r.fileType}${r.isDemoData ? ' | DEMO DATA' : ''}',
                         style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey700),
                       ),
                       pw.SizedBox(height: 4),
@@ -220,7 +220,7 @@ class PdfExportService {
               (c) => pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
                 child: pw.Text(
-                  '• ${dateFmt.format(c.date)} — ${c.clinicianName} (${c.specialty}): ${c.notes}',
+                  '- ${dateFmt.format(c.date)} - ${c.clinicianName} (${c.specialty}): ${c.notes}',
                   style: const pw.TextStyle(fontSize: 9.5),
                 ),
               ),

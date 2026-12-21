@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:veya/core/services/assistant_service.dart';
 import 'package:veya/core/services/insights_engine.dart';
 import 'package:veya/core/services/pdf_export_service.dart';
 import 'package:veya/data/providers/veya_providers.dart';
@@ -52,6 +53,59 @@ void main() {
     expect(find.text('Health Passport & PDF Export'), findsOneWidget);
   });
 
+  testWidgets('Tremor Control and Blind Accessibility reflect immediately across app',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const VeyaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Accessibility sheet from Welcome screen and toggle both options
+    expect(find.text('Accessibility Options'), findsOneWidget);
+    await tester.ensureVisible(find.text('Accessibility Options'));
+    await tester.tap(find.text('Accessibility Options'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tremor Control'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blind / Screen-Reader Mode'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(accessibilityProvider).tremorControl, isTrue);
+    expect(container.read(accessibilityProvider).blindAccessibility, isTrue);
+
+    await tester.ensureVisible(find.text('Done'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    // Enter Demo Mode and verify active banner + accessible Insights table
+    await tester.ensureVisible(find.text('Explore with Demo Profile'));
+    await tester.tap(find.text('Explore with Demo Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tremor Control · Screen-Reader & High Contrast'), findsOneWidget);
+
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Screen-Reader Data Summary: LH'),
+      findsOneWidget,
+    );
+  });
+
   test('InsightsEngine produces non-diagnostic observations from demo records', () {
     final insights = InsightsEngine.generate(
       tests: DemoData.initialTestRecords(),
@@ -63,6 +117,35 @@ void main() {
       insights.any((i) => i.title.toLowerCase().contains('lh')),
       isTrue,
     );
+  });
+
+  test('AssistantService switches full chat to Hindi/Marathi and explains hormone levels',
+      () async {
+    final assistant = LocalEducationalAssistantService();
+
+    // Hindi welcome + suggestions + numeric FSH query
+    final hiWelcome = assistant.buildWelcomeMessage('hi');
+    expect(hiWelcome.text, contains('नमस्ते'));
+    expect(assistant.suggestedQuestions('hi').first, contains('FSH का स्तर'));
+    final hiReply = await assistant.ask(question: 'FSH 25', languageCode: 'hi');
+    expect(hiReply.text, contains('पाठ्यपुस्तक'));
+    expect(hiReply.text, contains('25'));
+
+    // Marathi welcome + suggestions + LH query
+    final mrWelcome = assistant.buildWelcomeMessage('mr');
+    expect(mrWelcome.text, contains('नमस्कार'));
+    expect(assistant.suggestedQuestions('mr').first, contains('FSH ची पातळी'));
+    final mrReply = await assistant.ask(question: 'high LH', languageCode: 'mr');
+    expect(mrReply.text, contains('पाठ्यपुस्तक'));
+    expect(mrReply.text, contains('LH'));
+
+    // English textbook answer for TSH & Prolactin levels
+    final enReply = await assistant.ask(
+      question: 'what does high TSH signify?',
+      languageCode: 'en',
+    );
+    expect(enReply.text.toLowerCase(), contains('hypothyroidism'));
+    expect(enReply.text.toLowerCase(), contains('textbook'));
   });
 
   test('PdfExportService builds a valid non-empty PDF document', () async {

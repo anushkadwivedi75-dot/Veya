@@ -11,6 +11,7 @@ import '../models/health_records.dart';
 import '../models/test_models.dart';
 import '../models/user_profile.dart';
 import '../repositories/demo_data.dart';
+import '../../core/widgets/accessibility_helpers.dart';
 
 /// Overridden at startup in main.dart with the real SharedPreferences instance.
 final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
@@ -113,6 +114,53 @@ class LanguageNotifier extends Notifier<String> {
 
 final languageProvider = NotifierProvider<LanguageNotifier, String>(
   LanguageNotifier.new,
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Accessibility Preferences (Tremor Control & Blind / Screen-Reader Mode)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class AccessibilityNotifier extends Notifier<AccessibilityPreferences> {
+  static const _key = 'veya_accessibility_prefs_v1';
+
+  @override
+  AccessibilityPreferences build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final raw = prefs?.getString(_key);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        return AccessibilityPreferences.fromJson(
+          jsonDecode(raw) as Map<String, dynamic>,
+        );
+      } catch (_) {}
+    }
+    return const AccessibilityPreferences();
+  }
+
+  Future<void> _save() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs?.setString(_key, jsonEncode(state.toJson()));
+  }
+
+  Future<void> setTremorControl(bool enabled) async {
+    state = state.copyWith(tremorControl: enabled);
+    await _save();
+  }
+
+  Future<void> setBlindAccessibility(bool enabled) async {
+    state = state.copyWith(blindAccessibility: enabled);
+    await _save();
+  }
+
+  Future<void> update(AccessibilityPreferences next) async {
+    state = next;
+    await _save();
+  }
+}
+
+final accessibilityProvider =
+    NotifierProvider<AccessibilityNotifier, AccessibilityPreferences>(
+  AccessibilityNotifier.new,
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -575,19 +623,13 @@ final healthTimelineProvider = Provider<List<HealthEvent>>((ref) {
 
 class AssistantChatNotifier extends Notifier<List<AssistantMessage>> {
   @override
-  List<AssistantMessage> build() => [
-        AssistantMessage(
-          id: 'welcome-msg',
-          text:
-              'Hello, I\'m Veya Assist — your calm hormonal health guide.\n\n'
-              'Ask me about hormone terminology, PCOS vs PCOD, perimenopause transitions, or how to prepare for a gynecologist visit. I share educational information only and never diagnose.',
-          isUser: false,
-          timestamp: DateTime.now(),
-          followUpSuggestions: DemoData.suggestedAssistantQuestions.take(4).toList(),
-          disclaimer:
-              'Educational guidance only. Always consult a qualified clinician for diagnosis or treatment.',
-        ),
-      ];
+  List<AssistantMessage> build() {
+    // Watching languageProvider ensures switching EN <-> HI <-> MR immediately
+    // switches the entire chat welcome message and suggested questions!
+    final lang = ref.watch(languageProvider);
+    final service = ref.read(assistantServiceProvider);
+    return [service.buildWelcomeMessage(lang)];
+  }
 
   Future<void> sendMessage(String text) async {
     final trimmed = text.trim();
@@ -609,7 +651,8 @@ class AssistantChatNotifier extends Notifier<List<AssistantMessage>> {
   }
 
   void clear() {
-    state = build();
+    final lang = ref.read(languageProvider);
+    state = [ref.read(assistantServiceProvider).buildWelcomeMessage(lang)];
   }
 }
 

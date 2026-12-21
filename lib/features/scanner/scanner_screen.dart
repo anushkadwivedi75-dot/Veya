@@ -8,6 +8,7 @@ import '../../core/services/image_processing_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/accessibility_helpers.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../core/widgets/veya_illustrations.dart';
 import '../../data/models/test_models.dart';
@@ -176,6 +177,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       _capturedPath = path;
       _qualityReport = report;
     });
+    if (ref.read(accessibilityProvider).blindAccessibility) {
+      announceForAccessibility(
+        context,
+        'Image quality ${(report.overallScore * 100).round()} percent. ${report.feedback}',
+      );
+    }
   }
 
   Future<void> _analyzeAndSave() async {
@@ -206,6 +213,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final a11y = ref.watch(accessibilityProvider);
     final hasPreview = _qualityReport != null;
 
     return Scaffold(
@@ -266,6 +274,24 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                 const SizedBox(height: 16),
 
                 if (!hasPreview) ...[
+                  if (a11y.tremorControl) ...[
+                    SoftInfoBanner(
+                      icon: Icons.pan_tool_outlined,
+                      title: 'Tremor Control Guidance',
+                      text:
+                          'Rest your elbows or phone on a flat book/table for steady framing. Capture buttons are enlarged with double-tap protection.',
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (a11y.blindAccessibility) ...[
+                    SoftInfoBanner(
+                      icon: Icons.record_voice_over_outlined,
+                      title: 'Screen-Reader Framing Assistance',
+                      text:
+                          'Center the strip vertically inside the guide frame under bright indoor light, then tap the large Capture Strip button below. Quality checks will be announced after capture.',
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   SoftInfoBanner(
                     icon: Icons.wb_sunny_outlined,
                     title: 'Scanning instructions',

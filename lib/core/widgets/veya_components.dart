@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import 'accessibility_helpers.dart';
 
 /// Mandatory explicit badge for all simulated readings in this prototype.
 class DemoDataBadge extends StatelessWidget {
@@ -38,14 +39,18 @@ class DemoDataBadge extends StatelessWidget {
             color: isDark ? AppColors.demoFgDark : AppColors.demoFgLight,
           ),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: isDark ? AppColors.demoFgDark : AppColors.demoFgLight,
-                  fontSize: compact ? 9.5 : 10.5,
-                  letterSpacing: 0.5,
-                  fontWeight: FontWeight.w700,
-                ),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: isDark ? AppColors.demoFgDark : AppColors.demoFgLight,
+                    fontSize: compact ? 9.5 : 10.5,
+                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
           ),
         ],
       ),
@@ -75,10 +80,15 @@ class VeyaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardColor = color ?? AppColors.cardSurface(context);
-    final bColor = borderColor ?? AppColors.borderColor(context);
+    final mq = MediaQuery.of(context);
+    final isHighContrast = mq.boldText || mq.accessibleNavigation;
+    final bColor = borderColor ??
+        (isHighContrast
+            ? AppColors.textMain(context)
+            : AppColors.borderColor(context));
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: bColor, width: 1),
+      side: BorderSide(color: bColor, width: isHighContrast ? 2.0 : 1.0),
     );
 
     if (onTap == null) {
@@ -89,12 +99,16 @@ class VeyaCard extends StatelessWidget {
       );
     }
 
+    final guard = TremorTapGuard();
     return Material(
       color: cardColor,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: guard.wrap(
+          onTap,
+          enabled: mq.disableAnimations,
+        ),
         borderRadius: BorderRadius.circular(radius),
         child: Padding(padding: padding, child: child),
       ),
@@ -215,9 +229,13 @@ class VeyaPillTag extends StatelessWidget {
             Icon(icon, size: 13, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+            ),
           ),
         ],
       ),
@@ -370,6 +388,7 @@ class FadeSlideIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 380 + delayMs),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/accessibility_helpers.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../core/widgets/veya_illustrations.dart';
 import '../../data/models/user_profile.dart';
@@ -18,6 +19,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = session.profile;
     final themeMode = ref.watch(themeModeProvider);
     final lang = ref.watch(languageProvider);
+    final a11y = ref.watch(accessibilityProvider);
     final isDark = themeMode == ThemeMode.dark;
 
     return Scaffold(
@@ -115,6 +117,57 @@ class ProfileScreen extends ConsumerWidget {
                           await ref.read(sessionProvider.notifier).updateProfile(
                                 profile.copyWith(notificationsEnabled: v),
                               );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+
+                Text('Accessibility',
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 10),
+                VeyaCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        secondary: const Icon(Icons.pan_tool_outlined),
+                        title: const Text('Tremor Control'),
+                        subtitle: const Text(
+                          'Larger touch targets, tap stabilization, bigger sliders & reduced motion',
+                        ),
+                        value: a11y.tremorControl,
+                        onChanged: (v) {
+                          ref
+                              .read(accessibilityProvider.notifier)
+                              .setTremorControl(v);
+                          announceForAccessibility(
+                            context,
+                            v
+                                ? 'Tremor Control enabled.'
+                                : 'Tremor Control disabled.',
+                          );
+                        },
+                      ),
+                      const Divider(),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.visibility_off_outlined),
+                        title: const Text('Blind / Screen-Reader Mode'),
+                        subtitle: const Text(
+                          'High contrast, larger bold text, spoken labels & chart data tables',
+                        ),
+                        value: a11y.blindAccessibility,
+                        onChanged: (v) {
+                          ref
+                              .read(accessibilityProvider.notifier)
+                              .setBlindAccessibility(v);
+                          announceForAccessibility(
+                            context,
+                            v
+                                ? 'Blind and screen-reader mode enabled.'
+                                : 'Blind and screen-reader mode disabled.',
+                          );
                         },
                       ),
                     ],

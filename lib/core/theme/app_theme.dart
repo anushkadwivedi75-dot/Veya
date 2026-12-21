@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/accessibility_helpers.dart';
 import 'app_colors.dart';
 
 class AppSpacing {
@@ -415,6 +416,165 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),
+      ),
+    );
+  }
+
+  /// Dynamically adapts the active ThemeData for Tremor Control and/or
+  /// Blind / Low-Vision Screen-Reader Accessibility.
+  static ThemeData applyAccessibility(
+    ThemeData base,
+    AccessibilityPreferences prefs,
+  ) {
+    if (!prefs.anyEnabled) return base;
+
+    final isDark = base.brightness == Brightness.dark;
+    final tremor = prefs.tremorControl;
+    final blind = prefs.blindAccessibility;
+
+    final buttonMinHeight = tremor ? 62.0 : (blind ? 56.0 : 52.0);
+    final outlineWidth = blind ? 2.2 : (tremor ? 1.5 : 1.0);
+    final highContrastStroke =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final highContrastBg = isDark ? const Color(0xFF0E0B14) : Colors.white;
+    final highContrastSurface = isDark ? const Color(0xFF1A1424) : Colors.white;
+    final primaryBtnBg = blind
+        ? (isDark ? const Color(0xFFD6C2F5) : const Color(0xFF472C66))
+        : base.colorScheme.secondary;
+    final primaryBtnFg = blind
+        ? (isDark ? const Color(0xFF120D1A) : Colors.white)
+        : Colors.white;
+
+    final borderColor = blind ? highContrastStroke : base.colorScheme.outline;
+
+    final updatedText = blind
+        ? base.textTheme.apply(
+            bodyColor: isDark ? Colors.white : const Color(0xFF110E17),
+            displayColor: isDark ? Colors.white : const Color(0xFF110E17),
+          )
+        : base.textTheme;
+
+    return base.copyWith(
+      scaffoldBackgroundColor:
+          blind ? highContrastBg : base.scaffoldBackgroundColor,
+      textTheme: updatedText,
+      visualDensity: tremor
+          ? const VisualDensity(horizontal: 2, vertical: 2)
+          : base.visualDensity,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      cardTheme: base.cardTheme.copyWith(
+        color: blind ? highContrastSurface : base.cardTheme.color,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          side: BorderSide(color: borderColor, width: outlineWidth),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryBtnBg,
+          foregroundColor: primaryBtnFg,
+          elevation: 0,
+          minimumSize: Size(double.infinity, buttonMinHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: tremor ? 26 : 24,
+            vertical: tremor ? 18 : 14,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            side: blind
+                ? BorderSide(color: highContrastStroke, width: 1.6)
+                : BorderSide.none,
+          ),
+          textStyle: updatedText.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: primaryBtnFg,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: blind
+              ? (isDark ? Colors.white : const Color(0xFF110E17))
+              : base.colorScheme.secondary,
+          side: BorderSide(color: borderColor, width: outlineWidth),
+          minimumSize: Size(double.infinity, buttonMinHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: tremor ? 26 : 24,
+            vertical: tremor ? 18 : 14,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+          textStyle: updatedText.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: Size(tremor ? 64 : 48, tremor ? 54 : 44),
+          padding: EdgeInsets.symmetric(
+            horizontal: tremor ? 16 : 12,
+            vertical: tremor ? 12 : 8,
+          ),
+          textStyle: updatedText.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            decoration: blind ? TextDecoration.underline : null,
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: Size(tremor ? 56 : 48, tremor ? 56 : 48),
+        ),
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        trackHeight: tremor ? 8 : 4,
+        thumbShape: RoundSliderThumbShape(
+          enabledThumbRadius: tremor ? 16 : 10,
+        ),
+        overlayShape: RoundSliderOverlayShape(
+          overlayRadius: tremor ? 28 : 20,
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        padding: EdgeInsets.symmetric(
+          horizontal: tremor ? 14 : 10,
+          vertical: tremor ? 10 : 6,
+        ),
+        side: BorderSide(color: borderColor, width: blind ? 1.8 : 1.0),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: blind ? highContrastSurface : base.inputDecorationTheme.fillColor,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: tremor ? 20 : 15,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: BorderSide(color: borderColor, width: outlineWidth),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: BorderSide(
+            color: blind ? highContrastStroke : base.colorScheme.secondary,
+            width: blind ? 2.8 : 1.8,
+          ),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return blind ? highContrastBg : null;
+          }
+          return null;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return blind ? highContrastStroke : null;
+          }
+          return null;
+        }),
       ),
     );
   }

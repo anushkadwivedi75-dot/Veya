@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/accessibility_helpers.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/providers/veya_providers.dart';
@@ -17,7 +18,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
-  static const int _totalSteps = 4;
+  static const int _totalSteps = 5;
 
   String _ageGroup = '25-34';
   String _language = 'en';
@@ -155,8 +156,104 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildCurrentStep(BuildContext context, bool isDark) {
+    final a11y = ref.watch(accessibilityProvider);
     switch (_step) {
       case 0:
+        return Column(
+          key: const ValueKey('step-a11y'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Accessibility & comfort',
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Tailor VEYA for steady tapping or screen-reader clarity. Turning either option on adapts the entire app right away.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 22),
+            VeyaCard(
+              borderColor: a11y.tremorControl
+                  ? (isDark ? AppColors.darkPrimary : AppColors.secondary)
+                  : AppColors.borderColor(context),
+              color: a11y.tremorControl
+                  ? AppColors.softLavender(context)
+                  : AppColors.cardSurface(context),
+              padding: const EdgeInsets.all(6),
+              child: SwitchListTile(
+                secondary: FeatureIconBadge(
+                  icon: Icons.pan_tool_outlined,
+                  backgroundColor: AppColors.softLavender(context),
+                  iconColor: isDark ? AppColors.darkPrimary : AppColors.secondary,
+                ),
+                title: Text(
+                  'Tremor Control',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  'Designed for older adults or shaky hands: larger buttons, extra spacing, accidental double-tap protection, bigger sliders, and calm reduced motion.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                value: a11y.tremorControl,
+                onChanged: (v) {
+                  ref.read(accessibilityProvider.notifier).setTremorControl(v);
+                  announceForAccessibility(
+                    context,
+                    v
+                        ? 'Tremor Control enabled across VEYA.'
+                        : 'Tremor Control disabled.',
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 14),
+            VeyaCard(
+              borderColor: a11y.blindAccessibility
+                  ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
+                  : AppColors.borderColor(context),
+              color: a11y.blindAccessibility
+                  ? AppColors.softSage(context)
+                  : AppColors.cardSurface(context),
+              padding: const EdgeInsets.all(6),
+              child: SwitchListTile(
+                secondary: FeatureIconBadge(
+                  icon: Icons.visibility_off_outlined,
+                  backgroundColor: AppColors.softSage(context),
+                  iconColor: isDark ? AppColors.darkSage : AppColors.sageDeep,
+                ),
+                title: Text(
+                  'Blind / Screen-Reader Mode',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  'High-contrast borders, larger bold typography, full TalkBack/VoiceOver descriptions, live announcements, and text tables for hormone charts.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                value: a11y.blindAccessibility,
+                onChanged: (v) {
+                  ref
+                      .read(accessibilityProvider.notifier)
+                      .setBlindAccessibility(v);
+                  announceForAccessibility(
+                    context,
+                    v
+                        ? 'Blind and screen-reader accessibility enabled across VEYA.'
+                        : 'Blind and screen-reader accessibility disabled.',
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 18),
+            SoftInfoBanner(
+              icon: Icons.check_circle_outline_rounded,
+              text: a11y.anyEnabled
+                  ? 'Active now! Notice how controls, contrast, and text adapt immediately. You can adjust this anytime in Profile & Settings.'
+                  : 'Both options are optional and can be toggled anytime from Profile & Settings.',
+            ),
+          ],
+        );
+      case 1:
         return Column(
           key: const ValueKey('step-0'),
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +317,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             }),
           ],
         );
-      case 1:
+      case 2:
         return Column(
           key: const ValueKey('step-1'),
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,7 +366,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ],
         );
-      case 2:
+      case 3:
         return Column(
           key: const ValueKey('step-2'),
           crossAxisAlignment: CrossAxisAlignment.start,

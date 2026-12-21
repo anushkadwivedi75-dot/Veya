@@ -153,12 +153,14 @@ class _ArticleCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              VeyaPillTag(
-                label: article.category,
-                backgroundColor: AppColors.softSage(context),
-                color: accent,
+              Flexible(
+                child: VeyaPillTag(
+                  label: article.category,
+                  backgroundColor: AppColors.softSage(context),
+                  color: accent,
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '${article.readTimeMinutes} min read',
                 style: Theme.of(context).textTheme.labelSmall,

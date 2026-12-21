@@ -6,7 +6,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../data/providers/veya_providers.dart';
-import '../../data/repositories/demo_data.dart';
 
 class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
@@ -50,6 +49,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final messages = ref.watch(assistantChatProvider);
     final lang = ref.watch(languageProvider);
+    final service = ref.watch(assistantServiceProvider);
+    final ui = service.uiStrings(lang);
+    final localizedSuggestions = service.suggestedQuestions(lang);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = AppColors.learnAccent(isDark);
 
@@ -65,12 +67,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               radius: 10,
             ),
             const SizedBox(width: 10),
-            const Text('Veya Assist'),
+            Flexible(
+              child: Text(
+                ui.title,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Language',
+            tooltip: ui.languageTooltip,
             onSelected: (c) => ref.read(languageProvider.notifier).setLanguage(c),
             itemBuilder: (context) => AppStrings.supportedLanguages
                 .map((l) => PopupMenuItem(value: l.code, child: Text(l.nativeName)))
@@ -78,7 +85,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             icon: const Icon(Icons.translate_rounded),
           ),
           IconButton(
-            tooltip: 'Clear chat',
+            tooltip: ui.clearTooltip,
             onPressed: () => ref.read(assistantChatProvider.notifier).clear(),
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -100,10 +107,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     16,
                   ),
                   children: [
-                    const SoftInfoBanner(
+                    SoftInfoBanner(
                       icon: Icons.school_outlined,
-                      text:
-                          'Educational assistant only — cannot diagnose PCOS or perimenopause, prescribe medication, or invent reference ranges.',
+                      text: ui.bannerText,
                     ),
                     const SizedBox(height: 16),
                     ...messages.map((msg) {
@@ -201,14 +207,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     const SizedBox(height: 10),
                     if (messages.length <= 2) ...[
                       Text(
-                        'Suggested questions',
+                        ui.suggestedHeader,
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: DemoData.suggestedAssistantQuestions
+                        children: localizedSuggestions
                             .map(
                               (q) => ActionChip(
                                 label: Text(q),
@@ -248,7 +254,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: _send,
                         decoration: InputDecoration(
-                          hintText: AppStrings.get('askAnything', lang),
+                          hintText: ui.inputHint,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/services/insights_engine.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/accessibility_helpers.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../data/models/health_records.dart';
 import '../../data/providers/veya_providers.dart';
@@ -28,6 +29,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final symptoms = ref.watch(symptomsProvider);
     final reports = ref.watch(reportsProvider);
     final timeline = ref.watch(healthTimelineProvider);
+    final a11y = ref.watch(accessibilityProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = AppColors.insightsAccent(isDark);
 
@@ -266,6 +268,21 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           biomarkerMeta.referenceNote,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
+                        if (a11y.blindAccessibility && markerRecords.isNotEmpty)
+                          AccessibleChartSummaryTable(
+                            title: '${biomarkerMeta.code} (${biomarkerMeta.name})',
+                            rows: markerRecords
+                                .map(
+                                  (r) => AccessibleDataRow(
+                                    dateLabel: DateFormat('d MMM yyyy').format(r.timestamp),
+                                    valueLabel: r.formattedResult,
+                                    note: r.isDemoData
+                                        ? '${r.qualitativeLabel} (DEMO DATA)'
+                                        : r.qualitativeLabel,
+                                  ),
+                                )
+                                .toList(),
+                          ),
                       ],
                     ),
                   ),
