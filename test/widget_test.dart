@@ -1,30 +1,78 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:google_fonts/google_fonts.dart';
+import 'package:veya/core/services/insights_engine.dart';
+import 'package:veya/core/services/pdf_export_service.dart';
+import 'package:veya/data/providers/veya_providers.dart';
+import 'package:veya/data/repositories/demo_data.dart';
 import 'package:veya/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('VEYA renders Welcome screen and enters 5-tab shell via Demo Mode',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(null),
+        ],
+        child: const VeyaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('VEYA'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Explore with Demo Profile'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Explore with Demo Profile'));
+    await tester.tap(find.text('Explore with Demo Profile'));
+    await tester.pumpAndSettle();
+
+    // Verify all 5 persistent bottom navigation destinations exist
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Test'), findsOneWidget);
+    expect(find.text('Insights'), findsOneWidget);
+    expect(find.text('Learn'), findsOneWidget);
+    expect(find.text('My Health'), findsOneWidget);
+    expect(find.text('DEMO DATA'), findsWidgets);
+
+    // Switch through major tabs to verify zero build/layout exceptions
+    for (final tab in ['Test', 'Insights', 'Learn', 'My Health']) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Health Passport & PDF Export'), findsOneWidget);
+  });
+
+  test('InsightsEngine produces non-diagnostic observations from demo records', () {
+    final insights = InsightsEngine.generate(
+      tests: DemoData.initialTestRecords(),
+      symptoms: DemoData.initialSymptoms(),
+      reports: DemoData.initialReports(),
+    );
+    expect(insights, isNotEmpty);
+    expect(
+      insights.any((i) => i.title.toLowerCase().contains('lh')),
+      isTrue,
+    );
+  });
+
+  test('PdfExportService builds a valid non-empty PDF document', () async {
+    final bytes = await PdfExportService.buildHealthPassportPdf(
+      profile: DemoData.demoUser,
+      tests: DemoData.initialTestRecords(),
+      symptoms: DemoData.initialSymptoms(),
+      reports: DemoData.initialReports(),
+      consultations: DemoData.initialConsultations(),
+    );
+    expect(bytes.length, greaterThan(500));
   });
 }
