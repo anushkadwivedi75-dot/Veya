@@ -46,3 +46,17 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Companion React Website
+website/node_modules/
+website/dist/
+
+# Python Backend
+backend/.venv/
+backend/__pycache__/
+*.py[cod]

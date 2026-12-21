@@ -69,6 +69,8 @@ export default function App() {
   const [activeTech, setActiveTech] = useState('scanner');
   const [modalOpen, setModalOpen] = useState(false);
   const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -77,10 +79,33 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleEarlyAccess = (e) => {
+  const handleEarlyAccess = async (e) => {
     e.preventDefault();
-    if (!email.includes('@')) return;
-    setSubmitted(true);
+    const cleaned = email.trim();
+    if (!cleaned.includes('@') || !cleaned.includes('.')) {
+      setSubmitError('Please enter a valid email address.');
+      return;
+    }
+    setSubmitError('');
+    const endpoint = import.meta.env.VITE_WAITLIST_ENDPOINT;
+    if (!endpoint) {
+      setSubmitted(true);
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleaned, source: 'veya-website' }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      setSubmitted(true);
+    } catch {
+      setSubmitError('Could not submit right now. Please try again in a moment.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -737,11 +762,18 @@ export default function App() {
                     placeholder="you@example.com"
                     aria-label="Email address"
                   />
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                    Request early access
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
+                    {submitting ? 'Submitting...' : 'Request early access'}
                   </button>
+                  {submitError && (
+                    <p style={{ fontSize: 12.5, color: '#A4474C', marginTop: 8, textAlign: 'center' }}>
+                      {submitError}
+                    </p>
+                  )}
                   <p style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 10, textAlign: 'center' }}>
-                    Prototype demo form — no external data is transmitted.
+                    {import.meta.env.VITE_WAITLIST_ENDPOINT
+                      ? 'Your email is used only for VEYA beta updates.'
+                      : 'Prototype demo form — configure VITE_WAITLIST_ENDPOINT to store submissions.'}
                   </p>
                 </form>
               )}

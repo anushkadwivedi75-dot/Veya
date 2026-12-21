@@ -1,0 +1,16 @@
+{
+  "name": "VEYA — Hormonal Health",
+  "short_name": "VEYA",
+  "description": "India-focused hormonal health education and at-home diagnostics platform for PCOS and perimenopause.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8FC",
+  "theme_color": "#765B91",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
