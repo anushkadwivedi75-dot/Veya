@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/veya_components.dart';
 import '../../data/models/health_records.dart';
-import '../../data/models/user_profile.dart';
 import '../../data/providers/veya_providers.dart';
 
 class HealthPassportScreen extends ConsumerStatefulWidget {
